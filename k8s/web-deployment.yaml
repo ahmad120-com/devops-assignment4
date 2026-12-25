@@ -1,0 +1,60 @@
+# Web server: Student Records (Flask + gunicorn) image from Docker Hub
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-server
+  labels:
+    app: web-server
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web-server
+  template:
+    metadata:
+      labels:
+        app: web-server
+    spec:
+      topologySpreadConstraints:          # spread pods over master and worker
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: web-server
+      containers:
+        - name: web
+          image: ahmadkhan0901/student-records-a4:latest
+          env:
+            - name: DB_HOST
+              value: "mysql-service"
+            - name: DB_PORT
+              value: "3306"
+            - name: DB_USER
+              value: "appuser"
+            - name: DB_PASSWORD
+              value: "A4appPass2026"
+            - name: DB_NAME
+              value: "studentdb"
+          ports:
+            - containerPort: 5000
+          resources:
+            requests:
+              cpu: 100m                   # needed by the HPA
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            failureThreshold: 4

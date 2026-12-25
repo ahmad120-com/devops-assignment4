@@ -1,0 +1,14 @@
+# Database service (NodePort): 3306 inside the cluster, 30306 on each node
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql-service
+spec:
+  type: NodePort
+  selector:
+    app: mysql-server
+  ports:
+    - name: mysql
+      port: 3306
+      targetPort: 3306
+      nodePort: 30306
