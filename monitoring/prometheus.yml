@@ -46,7 +46,7 @@ scrape_configs:
       - source_labels: [__param_target]
         target_label: instance
       - target_label: __address__
-        replacement: blackbox:9115
+        replacement: 172.31.35.255:9115   # Blackbox exporter runs on the master host network
 
   # Database server over TCP (accepts connections?) via the Blackbox exporter
   - job_name: "blackbox_tcp"
@@ -62,9 +62,9 @@ scrape_configs:
       - source_labels: [__param_target]
         target_label: instance
       - target_label: __address__
-        replacement: blackbox:9115
+        replacement: 172.31.35.255:9115   # Blackbox exporter runs on the master host network
 
   # The Blackbox exporter's own metrics
   - job_name: "blackbox_exporter"
     static_configs:
-      - targets: ["blackbox:9115"]
+      - targets: ["172.31.35.255:9115"]

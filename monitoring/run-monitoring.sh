@@ -21,8 +21,8 @@ docker run -d --name alertmanager --restart unless-stopped --network monitoring 
   -v /opt/monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro \
   prom/alertmanager
 
-docker run -d --name blackbox --restart unless-stopped --network monitoring \
-  -p 9115:9115 \
+# Blackbox exporter on the host network, so its probes reach the NodePorts directly
+docker run -d --name blackbox --restart unless-stopped --network host \
   prom/blackbox-exporter
 
 docker run -d --name grafana --restart unless-stopped --network monitoring \
