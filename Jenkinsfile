@@ -81,7 +81,12 @@ pipeline {
 
     post {
         always {
-            sh 'docker logout || true; docker image prune -f || true'
+            sh '''
+                docker logout || true
+                # keep only the 3 newest image tags on the master (saves disk)
+                docker images $IMAGE --format '{{.Tag}}' | grep -v '^latest$' | sort -t- -k1 -n -r | tail -n +4 | xargs -r -I{} docker rmi $IMAGE:{} || true
+                docker image prune -f || true
+            '''
         }
     }
 }
